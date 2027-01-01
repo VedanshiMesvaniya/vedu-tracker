@@ -2,7 +2,7 @@ const db=new Dexie('vedu_fitness');
 db.version(1).stores({workoutSessions:'id,date',exerciseLogs:'id,sessionId,exerciseName',recoveryLogs:'date',weeklyReports:'id,weekStart',settings:'id'});
 navigator.storage?.persist?.();
 addEventListener('unhandledrejection',e=>alert('Not saved: '+(e.reason?.message||e.reason)));
-const F={w:[['kg','kg'],['reps','Reps'],['rir','RIR']],t:[['sec','Seconds'],['rir','RIR']],m:[['kg','kg'],['m','Metres']],c:[['min','Minutes'],['km','km']]};
+const F={w:[['kg','kg'],['reps','Reps']],t:[['sec','Seconds']],m:[['kg','kg'],['m','Metres']],c:[['min','Minutes'],['km','km']]};
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let DATE=today();
 const q=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -16,11 +16,11 @@ async function logger(box,s,name,kind,extra={}){
  const old=all.filter(r=>r.date<s.date&&r.done), ld=old.map(r=>r.date).sort().pop();
  const show=r=>F[r.kind].filter(f=>r[f[0]]!=null).map(f=>f[1]+' '+r[f[0]]).join(', ');
  box.innerHTML=(ld?'<div class="mu">Last time ('+ld+'): '+q(old.filter(r=>r.date==ld).map(show).join(' | '))+'</div>':'')+
- rows.map((r,i)=>'<div class="set" data-id="'+r.id+'"><b>'+(i+1)+'</b>'+F[r.kind].map(f=>'<label>'+f[1]+'<input type="number" inputmode="decimal" min="0" step="any" data-f="'+f[0]+'" value="'+q(r[f[0]])+'"></label>').join('')+'<label>Done<input type="checkbox" '+(r.done?'checked':'')+'></label><button aria-label="Delete set">✕</button></div>').join('')+'<button class="add">Add set</button>';
+ rows.map((r,i)=>'<div class="set" data-id="'+r.id+'"><b>Set '+(i+1)+'</b>'+F[r.kind].map(f=>'<label>'+f[1]+'<input type="number" inputmode="decimal" min="0" step="any" data-f="'+f[0]+'" value="'+q(r[f[0]])+'"></label>').join('')+'<label class="ok">Done<input type="checkbox" '+(r.done?'checked':'')+'></label><button aria-label="Delete set">✕</button></div>').join('')+'<button class="add">Add set</button>';
  box.querySelectorAll('.set').forEach(n=>{const id=n.dataset.id;
   n.querySelectorAll('[data-f]').forEach(i=>i.onchange=()=>{const v=i.value===''?null:+i.value;if(v<0){i.value='';return}db.exerciseLogs.update(id,{[i.dataset.f]:v})});
   n.querySelector('[type=checkbox]').onchange=e=>db.exerciseLogs.update(id,{done:e.target.checked});
-  n.querySelector('button').onclick=async()=>{if(confirm('Delete this set?')){await db.exerciseLogs.delete(id);cur=='Extra'?draw():logger(box,s,name,kind,extra)}}});
+  n.querySelector('button').onclick=async()=>{if(confirm('Delete this set?')){await db.exerciseLogs.delete(id);s.sessionType=='extra'?draw():logger(box,s,name,kind,extra)}}});
  box.querySelector('.add').onclick=async()=>{await addSet(s,name,kind,extra);logger(box,s,name,kind,extra)};
 }
 async function addSet(s,name,kind,extra){
@@ -29,32 +29,39 @@ async function addSet(s,name,kind,extra){
 }
 
 const planDraw=draw;
-tabs.push('Extra','Recovery','Backup');
+tabs.push('Other workout','Recovery','Backup');
 draw=function(){
  const v=document.getElementById('view');
- if(cur=='Extra'){nav();return extraPage(v)}
+ if(cur=='Other workout'){nav();return extraPage(v)}
  if(cur=='Recovery'){nav();return recoveryPage(v)}
  if(cur=='Backup'){nav();return backupPage(v)}
  planDraw();if(!D[cur])return;
  const s={id:DATE+'|'+cur+'|'+(WK?'B':'A'),date:DATE,day:cur,weekType:WK?'B':'A',sessionType:'planned'};
  let i=0;v.querySelectorAll('[data-k^="g:"]').forEach(inp=>{const e=D[cur][2+WK][i++];if(!inp.value)inp.hidden=true;const b=el('');inp.parentNode.appendChild(b);logger(b,s,e[0],kindOf(e))});
  v.insertBefore(dateBox(),v.children[2]);
+ const other=el('<div></div>').firstChild;v.appendChild(other);otherBlock(other);
  const done=el('<button class="add">Finish workout</button>').firstChild;v.appendChild(done);
  done.onclick=async()=>{const x=await db.workoutSessions.get(s.id);if(!x)return alert('Log at least one set first.');await db.workoutSessions.update(s.id,{completionStatus:'completed'});done.textContent='Workout finished'};
 };
 
-async function extraPage(v){
+function extraPage(v){v.innerHTML='';v.appendChild(dateBox());const box=el('<div></div>').firstChild;v.appendChild(box);otherBlock(box)}
+async function otherBlock(box){
  const s={id:DATE+'|extra',date:DATE,day:'',weekType:'',sessionType:'extra'};
- v.innerHTML='<h2>Additional workouts</h2>';v.appendChild(dateBox());
- const f=el('<div class="card"><input id="xn" placeholder="Exercise or activity name"><input id="xc" placeholder="Muscle group or category"><select id="xk"><option value="w">Weights / reps</option><option value="c">Walking, dancing, cycling, cardio</option><option value="t">Stretching / timed hold</option></select><input id="xo" placeholder="Notes (optional)"><input id="xu" type="url" placeholder="Video link (optional)"><button class="add">Add workout</button></div>').firstChild;v.appendChild(f);
- const g=id=>f.querySelector('#'+id).value.trim();
- f.querySelector('button').onclick=async()=>{const n=g('xn');if(!n)return alert('Enter a name.');const rows=await db.exerciseLogs.where('sessionId').equals(s.id).toArray();if(rows.some(r=>r.exerciseName==n))return alert('Already added for this date. Use Add set.');await addSet(s,n,g('xk'),{category:g('xc'),note:g('xo'),url:g('xu')});draw()};
+ const inp=(k,ph,kinds,type='number')=>'<input data-x="'+k+'" data-for="'+kinds+'" placeholder="'+ph+'" aria-label="'+ph+'" type="'+type+'"'+(type=='number'?' min="0" step="any" inputmode="decimal"':'')+'>';
+ box.innerHTML='<h2>Other workouts</h2><div class="card xform"><p class="mu">Did something outside the plan? Add it here. Saved under '+DATE+'.</p>'+inp('name','Workout name','wtc','text')+'<select aria-label="Type"><option value="w">Weights</option><option value="c">Cardio, dance, walk</option><option value="t">Stretch or hold</option></select><div class="row">'+inp('sets','Sets','wt')+inp('reps','Reps','w')+inp('kg','Weight (kg)','w')+inp('sec','Seconds','t')+inp('min','Minutes','c')+inp('km','km (optional)','c')+'</div>'+inp('note','Notes (optional)','wtc','text')+inp('url','Video link (optional)','wtc','url')+'<button class="add">Add workout</button></div><div></div>';
+ const f=box.querySelector('.xform'),sel=f.querySelector('select');
+ const show=()=>f.querySelectorAll('[data-x]').forEach(i=>i.hidden=!i.dataset.for.includes(sel.value));sel.onchange=show;show();
+ f.querySelector('button').onclick=async()=>{const val={};f.querySelectorAll('[data-x]').forEach(i=>{if(!i.hidden&&i.value.trim()!=='')val[i.dataset.x]=i.type=='number'?+i.value:i.value.trim()});
+  const{name,sets,note,url,...nums}=val,k=sel.value,n=k=='c'?1:sets;
+  if(!name)return alert('Enter the workout name.');
+  if(!Number.isInteger(n)||n<1||n>20)return alert('Enter sets from 1 to 20.');
+  if(Object.values(nums).some(x=>x<0)||(k=='w'&&!nums.reps)||(k=='c'&&!nums.min)||(k=='t'&&!nums.sec))return alert('Enter '+(k=='w'?'reps':k=='c'?'minutes':'seconds')+'.');
+  for(let j=0;j<n;j++)await addSet(s,name,k,{...nums,note,url,done:true});draw()};
  const rows=await db.exerciseLogs.where('sessionId').equals(s.id).sortBy('id');
  for(const r of new Map(rows.map(r=>[r.exerciseName,r])).values()){
-  const c=el('<div class="card"><h3>'+q(r.exerciseName)+'</h3><div class="mu">Unplanned. '+q(r.category)+' '+q(r.note)+'</div>'+(/^https?:/.test(r.url)?'<a target="_blank" rel="noopener" href="'+q(r.url)+'">Video</a>':'')+'<div></div></div>').firstChild;v.appendChild(c);
-  logger(c.lastChild,s,r.exerciseName,r.kind,{category:r.category,note:r.note,url:r.url})}
+  const c=el('<div class="card"><h3>'+q(r.exerciseName)+'</h3><div class="mu">'+q(r.note)+'</div>'+(/^https?:/.test(r.url)?'<a target="_blank" rel="noopener" href="'+q(r.url)+'">Video</a>':'')+'<div></div></div>').firstChild;box.lastChild.appendChild(c);
+  logger(c.lastChild,s,r.exerciseName,r.kind,{note:r.note,url:r.url})}
 }
-
 const REC=[['sleepHours','Sleep (hours)',0,24],['energy','Energy before (1–5)',1,5],['readiness','Readiness (1–5)',1,5],['difficulty','Workout difficulty (1–10)',1,10],['soreness','Muscle soreness (0–10)',0,10],['jointPain','Joint pain (0–10)',0,10],['fatigue','Fatigue (1–10)',1,10],['muscleDetails','Sore muscles, e.g. Glutes 6, Chest 2'],['mood','Mood / mental state'],['notes','Notes']];
 async function recoveryPage(v){
  const r=await db.recoveryLogs.get(DATE)||{date:DATE};
