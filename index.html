@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vedu’s Workout Plan: Week A / Week B</title>
+<meta name="claude:search" content="Alternating two-week gym workout plan for a woman: five days a week, five exercises a day, organised by body part (push, lower pull, cardio and core, pull, lower push). Blue theme, demo video links, sets and reps picker, workout log. Similar to a push pull legs split.">
+<style>
+:root{--bg:#f3f7fd;--card:#fff;--tx:#18222f;--mu:#5a6678;--ac:#1d4ed8;--ac2:#dce8fd;--bd:#d9e3f2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--card:#16202f;--tx:#e8eefb;--mu:#93a3bd;--ac:#3b82f6;--ac2:#14284a;--bd:#243449;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1522;--card:#16202f;--tx:#e8eefb;--mu:#93a3bd;--ac:#3b82f6;--ac2:#14284a;--bd:#243449;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:1.2em 0 .4em}
+.sub{color:var(--mu);margin:0 0 12px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+button{font:inherit;cursor:pointer}
+nav button,.wk button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 13px;border-radius:99px}
+nav button.on,.wk button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.wk{display:flex;gap:6px;margin:6px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 15px;margin:10px 0}
+.card h3{margin:0 0 4px;font-size:1.02rem}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.tag{background:var(--ac2);color:var(--ac);border-radius:8px;padding:2px 9px;font-size:.82rem}
+.mu{color:var(--mu);font-size:.92rem}
+a{color:var(--ac)}
+input,textarea,select{box-sizing:border-box;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:9px;padding:8px;font:inherit}
+input,textarea{width:100%;margin-top:6px}
+.tl{display:grid;grid-template-columns:96px 1fr;gap:4px 10px}.tl b{color:var(--ac)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+li{margin:5px 0}
+</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><style>.set{display:flex;gap:6px;align-items:end;margin:8px 0}.set label{flex:1;min-width:0;font-size:.8rem}.set input{min-height:42px}.set button,.add{min-height:42px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:9px;padding:6px 14px}.add{background:var(--ac);color:#fff;margin-top:8px}</style></head><body><main>
+<h1>Vedu’s Workout Plan 💪</h1>
+<p class="sub">Mon · Tue · Wed · Fri · Sat at 6:30 am, max 75 min, 5 exercises a day. Week A and Week B swap the exercises for each body part, so repeat A, B, A, B.</p>
+<div class="wk" id="wk"></div><nav id="nav"></nav><div id="view"></div>
+</main>
+<script>
+var W="https://sweat.com/exercises/",PEL="https://www.onepeloton.com/en-AU/blog/beginner-core-exercises",DC="https://sweat.com/blogs/fitness/deep-core-exercises";
+var LK={"Dumbbell bench press":"dumbbell-bench-press","Incline dumbbell press":"incline-dumbbell-press","Seated dumbbell shoulder press":"seated-dumbbell-press","Overhead dumbbell triceps extension":"standing-dumbbell-tricep-extension","Decline dumbbell bench press":"decline-dumbbell-bench-press","Single-arm dumbbell press":"single-arm-dumbbell-press","Arnold press":"arnold-press","Dumbbell triceps kickback":"tricep-dumbbell-kickback","Glute bridge":"glute-bridge","Seated leg curl machine":"seated-leg-curl","Dumbbell hip thrust":"dumbbell-hip-thrust","Lying leg curl machine":"hamstring-curl","Leg extension machine":"leg-extension","Goblet squat (kettlebell)":"goblet-squat","Bicycle crunch":"ab-bikes","Incline bench reverse fly":"reverse-fly","Dumbbell Romanian deadlift":"https://sweat.com/blogs/fitness/how-to-dumbbell-romanian-deadlift","Bird dog":DC,"Dead bug":DC,"Forearm plank":PEL,"Side plank":PEL,"Weighted Russian twist":PEL,"Dumbbell hammer curl":"https://videos.ctfassets.net/0k812o62ndtw/2elthkvxCdT9ENWAELeGop/9d91d718587b2cc4304e9b07efb7110d/Bicep_Curl_-_DB__Neutral_-_Side_On23390cc037bfcc1b8c1a7a57d654907d.m4v","Concentration curl":"https://videos.ctfassets.net/0k812o62ndtw/1WGSjkoqtaI1fHnuWK1rUg/322e462f4ea48e248e9a84cb3f5679e2/10008966_concentration_curl_phone4cc75eccad150c32744fc4cfa283e824.mp4"};
+var PH=[["Weeks 1–6","2 sets × 8–12","Learn the moves. Last 2–3 reps feel hard, form stays clean."],["Weeks 7–12","3 sets × 8–12","Add the third set once 2 sets feel easy."],["Week 13+","3 sets × 8–12, heavier","Heavier loads, shorter rests, tougher variations."]];
+var RS=[[[8,8],[9,8]],[[8,8,8],[9,8,8],[10,9,8]]],WT=["machines about 10 kg, dumbbells about 2.5 kg","machines about 15 kg, dumbbells about 5 kg"];
+var D={
+Mon:["Upper Push","Chest · shoulders · triceps",[
+["Dumbbell bench press","Chest, front shoulders, triceps","Shoulder blades pinched, elbows about 45° from your body, lower for 2 s.","90 s","Machine chest press"],
+["Incline dumbbell press","Upper chest, front shoulders, triceps","Bench at 30–35°. Press up and slightly in.","90 s","Incline push-up on a bench"],
+["Seated dumbbell shoulder press","Shoulders, triceps","Ribs down, don’t arch. Stop just short of lockout.","90 s","Shoulder press machine"],
+["Overhead dumbbell triceps extension","Triceps long head (underarm zone)","One dumbbell, elbows by your ears, lower behind your head, ribs down.","60 s","Triceps kickback"],
+["Forearm plank","Abs, shoulders, glutes (belly zone)","2 × 20–40 s. Squeeze glutes, ribs down, one straight line.","30 s","Incline plank on a bench","c"]],[
+["Dumbbell chest fly","Chest (inner and outer), front shoulders","Flat bench, soft elbows, open wide in an arc until you feel a chest stretch, then hug the weights back up. Light weight.","75 s","Pec deck machine"],
+["Single-arm dumbbell press","Chest, triceps, core stability","Free hand on hip, don’t twist. Half the reps each side.","75 s","Dumbbell bench press"],
+["Arnold press","Shoulders, triceps","Rotate palms from facing you to facing forward as you press. Light first.","90 s","Seated dumbbell press, neutral grip"],
+["Dumbbell triceps kickback","Triceps (underarm zone)","Hinge forward, elbow pinned at your side, straighten fully, no swinging.","60 s","Bench dip"],
+["Bird dog","Deep core, lower back, glutes","2 × 8–10 per side. Opposite arm and leg, hips level, pause 2 s.","30 s","Dead bug","c"]]],
+Tue:["Lower Pull","Hamstrings · glutes · hip hinge",[
+["Dumbbell sumo deadlift","Glutes, inner thighs, hamstrings","Wide stance, toes out about 30°, dumbbell between your legs, push the floor away.","90 s","Kettlebell sumo deadlift"],
+["Glute bridge","Glutes, hamstrings","Feet hip-width, ribs down, squeeze 1 s at the top. Add a dumbbell on your hips later.","60 s","Hip thrust on a bench"],
+["Seated leg curl machine","Hamstrings","Pad just above your heels, curl down and back, slow return.","60 s","Dumbbell leg curl"],
+["Back extension","Glutes, hamstrings, lower back","Hinge at the hips on the 45° bench, stop at a straight line, squeeze glutes, don’t overarch.","60 s","Reverse hyperextension on a bench"],
+["Bird dog","Deep core, lower back, glutes","2 × 8–10 per side. Opposite arm and leg, hips level, pause 2 s.","30 s","Dead bug","c"]],[
+["Dumbbell Romanian deadlift","Hamstrings, glutes, lower back","Hips back, soft knees, flat back, feel the hamstring stretch.","90 s","Kettlebell Romanian deadlift"],
+["Dumbbell hip thrust","Glutes, hamstrings","Upper back on a bench, chin tucked, squeeze 1 s at the top.","90 s","Glute bridge with a dumbbell"],
+["Seated leg curl machine (one leg at a time)","Hamstrings","Pad just above your heel, curl one leg down and back, 3 s lowering, then switch legs.","60 s","Dumbbell leg curl"],
+["Dumbbell curtsy lunge","Glutes, outer and inner thighs (thigh zone)","Hold one dumbbell at your chest, step back and across behind you, front knee over toes. Alternate legs.","75 s","Step-back lunge"],
+["Forearm plank","Abs, shoulders, glutes (belly zone)","2 × 20–40 s. Squeeze glutes, ribs down.","30 s","Incline plank","c"]]],
+Wed:["Cardio · Core · Mobility","About 55 min, easy on the joints",[
+["Zone 2 cardio: incline treadmill walk","Heart, lungs, glutes, calves, fat burning","30–35 min at a pace where you can still talk (about 6–7 out of 10).","none","Brisk outdoor walk","w"],
+["Abdominal crunch machine","Upper core: upper abs (belly zone)","2 × 12–15. Pad at chest height, curl your ribs toward your hips, exhale, slow return.","45 s","Floor crunch","c"],
+["Reverse crunch","Lower core: lower abs (belly zone)","2 × 10–12. Knees bent, curl hips off the floor with your lower abs, no swinging.","45 s","Lying knee tuck","c"],
+["Side plank","Side core: obliques, side glutes (love-handle zone)","2 × 20–30 s per side. Hips high, straight line.","45 s","Knee side plank","c"],
+["Dead bug","Whole core: deep abs, hip flexors (belly zone)","2 × 8–10 per side. Lower back pressed into the floor, slow.","45 s","Heel taps","c"]],[
+["Zone 2 cardio: stationary bike","Heart, lungs, quads, glutes, fat burning","30–35 min, steady, talk-test pace.","none","Elliptical or brisk walk","w"],
+["Crunch","Upper core: upper abs (belly zone)","2 × 12–15. Hands crossed on your chest, lift only your shoulder blades, exhale at the top.","45 s","Abdominal crunch machine","c"],
+["Flutter kicks","Lower core: lower abs, hip flexors (belly zone)","2 × 20–30 s. Hands under hips, small fast kicks, lower back stays down.","45 s","Lying knee tuck","c"],
+["Standing oblique crunch","Side core: obliques (love-handle zone)","2 × 10–12 per side. Hand behind head, knee to same-side elbow.","45 s","Slow knee tap","c"],
+["Kettlebell suitcase carry","Whole core: obliques, deep abs, grip, upper back","2 × 20 m each side. Walk tall, don’t lean.","45 s","Dumbbell farmer carry","c"]]],
+Fri:["Upper Pull","Back · rear shoulders · biceps",[
+["Lat pulldown","Lats, biceps","Pull elbows to your ribs, chest up, no swinging.","90 s","Assisted pull-up"],
+["Seated row machine","Mid back, rear shoulders, biceps","Squeeze shoulder blades together, pause 1 s.","90 s","Chest-supported dumbbell row"],
+["Reverse pec deck","Rear shoulders, upper back","Light weight, arms slightly bent, lead with elbows.","60 s","Bent-over dumbbell rear raise"],
+["Dumbbell hammer curl","Biceps, forearms (underarm zone)","Elbows pinned, no body swing, 2–3 s lowering.","60 s","Dumbbell curl"],
+["Weighted Russian twist","Obliques (love-handle zone), abs","2 × 10–12 per side. Lean back, dumbbell at chest (2.5–5 kg), turn your ribs, not just your arms.","30 s","Bodyweight Russian twist","c"]],[
+["Dumbbell pullover","Lats, chest","Lie across a bench, arms slightly bent, lower behind your head to a lat stretch.","75 s","Straight-arm pulldown if a cable is free"],
+["One-arm dumbbell row","Lats, mid back, biceps","Flat back, pull your elbow toward your hip.","75 s","Chest-supported dumbbell row"],
+["Neutral-grip lat pulldown","Lats (lower lats), biceps","Palms facing each other, pull elbows down to your ribs, chest up, 2 s lowering.","90 s","Assisted pull-up"],
+["Incline dumbbell curl","Biceps, stretched position (underarm zone)","Bench at about 60°, arms hanging straight down, curl without swinging your elbows forward.","60 s","Dumbbell curl"],
+["Dumbbell side bend","Obliques (love-handle zone)","2 × 12 per side. One dumbbell, stand tall, bend sideways without leaning forward.","30 s","Standing oblique crunch","c"]]],
+Sat:["Lower Push","Quads · glutes · calves",[
+["Leg press, feet low and close","Quads (front thigh)","Feet low on the plate, shoulder-width or a bit closer, knees travel over toes, never lock out.","90 s","Goblet squat"],
+["Dumbbell reverse lunge","Glutes, quads, hamstrings","Step back, front heel down, torso tall. Hold a rail if wobbly.","75 s","Split squat"],
+["Leg extension machine","Quads (front thigh)","Pause at the top, lower slowly.","60 s","Wall sit"],
+["Standing dumbbell calf raise","Calves","Full stretch at the bottom, pause at the top.","45 s","Calf raise on the leg press"],
+["Mountain climber","Abs, hip flexors, shoulders (belly zone)","2 × 20–30 s. Hands on the floor or a bench, drive knees toward your chest, hips level.","30 s","Slow bench mountain climber","c"]],[
+["Leg press, feet high and wide","Glutes, hamstrings, inner thighs","Feet high on the plate, wider than your shoulders, toes slightly out, push through your heels, never lock out.","90 s","Dumbbell sumo squat"],
+["Bulgarian split squat","Quads, glutes (thigh zone)","Back foot on a bench, drop straight down, front heel planted. Hold a wall if needed.","75 s","Reverse lunge"],
+["Dumbbell walking lunge","Quads, glutes, hamstrings (thigh zone)","Dumbbells at your sides, long step, back knee hovers over the floor, push through the front heel and walk forward.","75 s","Reverse lunge in place"],
+["Seated calf raise machine","Calves (soleus)","Slow, full range, pause at the top.","45 s","Standing calf raise"],
+["Lying leg raise","Lower abs (belly zone)","2 × 10–12. Hands under hips, lower legs slowly, lower back stays down.","30 s","Bent-knee leg raise","c"]]]
+};
+var SRC=[["Maeo 2023: overhead vs arms-down triceps training","https://pubmed.ncbi.nlm.nih.gov/35819335/"],["ACE study: best triceps exercises (15 women)","https://www.acefitness.org/certifiednewsarticle/1562/ace-sponsored-research-best-triceps-exercises/"],["Sweat: the 8 best tricep exercises, with videos","https://sweat.com/blogs/fitness/tricep-workouts"],["Sweat: why spot training is a myth","https://sweat.com/blogs/fitness/why-spot-training-is-a-myth"],["Vispute 2011: abdominal exercise and abdominal fat","https://pubmed.ncbi.nlm.nih.gov/21804427/"],["Brobakken 2023: small trunk-fat edge with high-volume ab work","https://doi.org/10.14814/phy2.15853"],["Dr Stacy Sims: ROAR","https://www.drstacysims.com/roar"],["Sweat exercise library (women-led demo videos)","https://sweat.com/exercises"]];
+var tabs=["Week","Mon","Tue","Wed","Fri","Sat","Straight talk","Research"],cur="Week";
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var YT={"Dumbbell bench press":"https://www.youtube.com/watch?v=WLTU1j7Ur8M"};
+function lk(n){var v=LK[n],y=YT[n]||"https://www.youtube.com/results?search_query="+encodeURIComponent(n.replace(/\(.*\)/,"").trim()+" form tutorial women");return [y,v?(v.indexOf("http")==0?v:W+v):""]}
+var LV=+ls("lv")||0,SS=+ls("ss")||0,WK=+ls("wk")||0;
+function nav(){var h="";tabs.forEach(function(t){h+='<button class="'+(t==cur?"on":"")+'" data-t="'+t+'">'+t+'</button>'});var n=document.getElementById("nav");n.innerHTML=h;n.querySelectorAll("button").forEach(function(b){b.onclick=function(){cur=b.dataset.t;draw();window.scrollTo(0,0)}});var w=document.getElementById("wk");w.innerHTML='<button class="'+(WK==0?"on":"")+'" data-w="0">Week A</button><button class="'+(WK==1?"on":"")+'" data-w="1">Week B</button>';w.querySelectorAll("button").forEach(function(b){b.onclick=function(){WK=+b.dataset.w;ls("wk",WK);draw()}})}
+function week(){var r="";["Mon","Tue","Wed","Fri","Sat"].forEach(function(d){r+='<tr><td>'+d+'</td><td>'+D[d][0]+'</td><td>'+D[d][1]+'</td></tr>'});
+return '<div class="card"><h3>How the weeks alternate</h3><p class="mu">Same day, same body part, different exercises. Do Week A, then Week B, then repeat. Switch with the buttons above.</p></div>'
++'<div class="card"><h3>A strength day, 75 min</h3><div class="tl"><b>6:30</b><span>Warm-up, 10 min: 5 min easy bike or walk, then bodyweight squats, arm circles, hip hinges</span><b>6:40</b><span>Lifting, 50 min: 4 body-part exercises plus 1 core move, rest as listed</span><b>7:30</b><span>Incline treadmill walk, 10 min, easy pace</span><b>7:40</b><span>Stretch 5 min, done by 7:45</span></div></div>'
++'<div class="card wrap"><table><tr><th>Day</th><th>Focus</th><th>Body parts</th></tr>'+r+'<tr><td>Thu</td><td>Easy walk</td><td>30–40 min, or rest</td></tr><tr><td>Sun</td><td>Full rest</td><td></td></tr></table></div>'
++'<h2>Levels: stay 4–6 weeks on each</h2>'+PH.map(function(p){return '<div class="card"><h3>'+p[0]+': '+p[1]+'</h3><span class="mu">'+p[2]+'</span></div>'}).join("")
++'<div class="card"><h3>How to progress</h3><ul><li>Pick a weight where reps 8–12 end with 2–3 reps left in the tank.</li><li>When you hit 12 reps on every set with clean form, go up by the smallest jump.</li><li>Change one thing at a time: weight, reps, sets, rest, or a tougher variation.</li><li>Log every session. Every 4–6 weeks, compare numbers and pick the next level.</li></ul></div>'}
+function setRS(){var a=document.getElementById("lv"),b=document.getElementById("ss"),n=RS[LV].length;if(SS>=n)SS=n-1;a.value=LV;b.innerHTML="";for(var i=0;i<n;i++)b.innerHTML+='<option value="'+i+'">Session '+(i+1)+'</option>';b.value=SS;var t=RS[LV][SS].join(" · ");document.getElementById("rp").innerHTML='<p>Reps per set: <b>'+RS[LV][SS].map(function(x,i){return "Set "+(i+1)+": "+x}).join(" · ")+'</b></p><p class="mu">Start weight: '+WT[LV]+'. Adjust to effort: last reps hard, form clean.</p>';document.querySelectorAll(".rv").forEach(function(e){e.textContent=t});a.onchange=function(){LV=+a.value;ls("lv",LV);setRS()};b.onchange=function(){SS=+b.value;ls("ss",SS);setRS()}}
+function day(d){var x=D[d],L=x[2+WK],h='<h2>'+d+': '+x[0]+' (Week '+(WK?"B":"A")+')</h2><p class="mu">'+x[1]+'</p>';
+if(d!="Wed")h+='<div class="card"><h3>Choose your sets and reps</h3><div class="meta"><select id="lv"><option value="0">Beginner: 2 sets</option><option value="1">Endurance: 3 sets</option></select><select id="ss"></select></div><div id="rp"></div><div class="mu">Core moves use their own sets, shown on the card. Warm-up 10 min first, then a 10 min incline walk and a 5 min stretch.</div></div>';
+else h+='<div class="card mu">Warm-up 5 min, then cardio, then upper, lower, side and whole core. Finish with 5–8 min of stretching (hips, spine, hamstrings), which isn’t counted as an exercise. About 55 min in total.</div>';
+L.forEach(function(e,i){var k="g:"+d+WK+i,v=lk(e[0]),t=e[5];h+='<div class="card"><h3>'+(i+1)+'. '+esc(e[0])+'</h3><div class="mu">Works: <b>'+esc(e[1])+'</b></div><div class="meta">'+(e[3]!="none"?'<span class="tag">Rest '+e[3]+'</span>':'')+(t?'':'<span class="tag">Reps: <b class="rv"></b></span>')+'<span class="tag">Alt: '+esc(e[4])+'</span></div><div>'+esc(e[2])+'</div><div style="margin-top:6px"><a href="'+v[0]+'" target="_blank" rel="noopener">▶ YouTube demos</a>'+(v[1]?' · <a href="'+v[1]+'" target="_blank" rel="noopener">Sweat guide</a>':'')+'</div><input data-k="'+k+'" placeholder="Last session: kg × reps" value="'+esc(ls(k))+'"></div>'});
+h+='<div class="card"><h3>How did it feel?</h3><textarea data-k="n:'+d+WK+'" rows="3" placeholder="Energy, recovery, mood, session length">'+esc(ls("n:"+d+WK))+'</textarea></div>';return h}
+function talk(){return '<h2>Straight talk</h2><div class="card"><ul>'
++'<li><b>5 a day means each muscle gets one direct hit a week.</b> That’s fine for a beginner for 6 weeks. Triceps and biceps get one direct move each, plus help from presses and rows. If you want more arm or shoulder work later, add one move to the end of that day and drop the incline walk.</li>'
++'<li><b>Alternating weeks is the point.</b> A different angle for the same muscle every other week keeps it challenged and keeps you from getting bored. Keep your reps and weights in the log for each week, because Week A and Week B moves are different.</li>'
++'<li><b>Underarms:</b> Mon has an overhead triceps move because overhead extensions grew the triceps long head more than arms-down work in a 2023 study. Fri has a biceps curl. That’s as targeted as arms get.</li>'
++'<li><b>You can’t pick where fat leaves.</b> Trials of ab training found no drop in belly fat, and Sweat’s own trainers say spot training is a myth. These moves firm up each area as the fat comes off through your calorie deficit and cardio. Keep Thursday’s walk.</li>'
++'<li><b>Your starting weights are probably too low.</b> Pick weight by effort, not by the table.</li>'
++'<li><b>Food decides most of it.</b> A modest deficit of roughly 300–500 kcal and about 95–110 g protein a day protects muscle. A sane pace is about 0.4–0.7 kg a week.</li>'
++'</ul></div>'}
+function src(){return '<h2>Research and demo videos</h2><div class="card"><ul>'+SRC.map(function(s){return '<li><a href="'+s[1]+'" target="_blank" rel="noopener">'+s[0]+'</a></li>'}).join("")+'</ul><p class="mu">“▶ YouTube demos” opens YouTube results for that exact move, aimed at women’s form tutorials. “Sweat guide” is an extra link to the Sweat exercise library or a core guide, shown only where I could confirm the page.</p></div>'}
+function draw(){nav();var v=document.getElementById("view");v.innerHTML=cur=="Week"?week():cur=="Straight talk"?talk():cur=="Research"?src():day(cur);
+v.querySelectorAll("[data-k]").forEach(function(i){i.onchange=function(){ls(i.dataset.k,i.value)}});if(document.getElementById("lv"))setRS()}
+draw();
+</script><script src="dexie.min.js"></script><script src="tracker.js"></script><script src="ai.js"></script></body></html>
