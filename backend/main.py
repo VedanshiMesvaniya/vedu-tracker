@@ -39,8 +39,8 @@ async def ask_groq(data: str) -> dict:
 @app.post("/report")
 async def report(week: Week, x_passcode: str = Header("")):
     secret = os.getenv("APP_PASSCODE", "")
-    if not os.getenv("GROQ_API_KEY") or len(secret) < 12:
-        raise HTTPException(500, "Server needs GROQ_API_KEY and an APP_PASSCODE of 12+ characters.")
+    if not os.getenv("GROQ_API_KEY") or len(secret) < 4:
+        raise HTTPException(500, "Server needs GROQ_API_KEY and an APP_PASSCODE of 4+ characters.")
     now = time.time()
     hits[:] = [t for t in hits if now - t < 60]
     if len(hits) >= 5:
